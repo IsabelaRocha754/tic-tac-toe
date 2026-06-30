@@ -30,12 +30,12 @@ function GameController(){
 
     let gameOver = false;
 
-    const name1 = 'bob';
-    const marker1 = 'x';
+    const name1 = prompt('player 1: ');
+    const marker1 = 'X';
     const player1 = createPlayer(name1, marker1);
 
-    const name2 = 'stuart';
-    const marker2 = 'o';
+    const name2 = prompt('player 2: ');
+    const marker2 = 'O';
     const player2 = createPlayer(name2, marker2);
 
     let currentPlayer = player1;
@@ -43,23 +43,26 @@ function GameController(){
     function playRound(index){
 
         if (gameOver){
-            return;
+            return null;
         }
 
         let success = gameBoard.placeMarker(index, currentPlayer.marker);
 
         if (!success){
-            return;
+            return null;
         }
+
+        const playedMarker = currentPlayer.marker;
 
         if(checkWinner()){
             console.log(gameBoard.getBoard());
             console.log(`${currentPlayer.name} wins`);
             gameOver = true;
-            return;
+            return playedMarker;
         }
         
         switchPlayer();
+        return playedMarker;
     }
     
     function switchPlayer(){
@@ -69,10 +72,6 @@ function GameController(){
         else{
             currentPlayer = player1;
         }
-    }
-
-    function getCurrentPlayer(){
-        return currentPlayer;
     }
 
     function checkWinner(){
@@ -99,9 +98,15 @@ function GameController(){
         return false;
     }
 
+    function resetGame(){
+        gameBoard.resetBoard();
+        gameOver = false;
+        currentPlayer = player1;
+    }
+
     return {
         playRound,
-        getCurrentPlayer
+        resetGame
     }
 }
 
@@ -110,17 +115,37 @@ function createPlayer(name, marker){
     return {name, marker};
 }
 
-const gameBoard = GameBoard();
-const gameController = GameController();
-gameController.playRound(0);
-console.log(gameBoard.getBoard());
-gameController.playRound(7);
-console.log(gameBoard.getBoard());
-gameController.playRound(1);
-console.log(gameBoard.getBoard());
-gameController.playRound(5);
-console.log(gameBoard.getBoard());
-gameController.playRound(2);
-console.log(gameBoard.getBoard());
-gameController.playRound(8);
-console.log(gameBoard.getBoard());
+let gameBoard;
+let gameController;
+
+//UI
+
+const playButton = document.querySelector('.playBtn');
+playButton.addEventListener('click', () => {
+    gameBoard = GameBoard();
+    gameController = GameController();
+})
+
+document.querySelectorAll('.gridBtn').forEach((btn, index) => {
+    btn.addEventListener('click', () => {
+        if (!gameController) return;
+
+        const marker = gameController.playRound(index);
+
+        if (marker){
+            btn.textContent = marker;
+        }
+    });
+})
+
+const resetBtn = document.querySelector('.resetBtn');
+resetBtn.addEventListener('click', () => {
+    if (!gameController) return;
+
+    gameController.resetGame();
+
+    document.querySelectorAll('.gridBtn').forEach(btn => {
+        btn.textContent = "";
+        btn.disabled = false;
+    })
+})
