@@ -30,21 +30,25 @@ function GameController(){
 
     let gameOver = false;
 
-    const name1 = prompt('player 1: ');
+    const name1 = prompt('player 1: ').toUpperCase();
     const marker1 = 'X';
     const player1 = createPlayer(name1, marker1);
 
-    const name2 = prompt('player 2: ');
+    const name2 = prompt('player 2: ').toUpperCase();
     const marker2 = 'O';
     const player2 = createPlayer(name2, marker2);
 
     let currentPlayer = player1;
+
+    display.textContent = `${currentPlayer.name}'S TURN`;
 
     function playRound(index){
 
         if (gameOver){
             return null;
         }
+
+        display.textContent = `${currentPlayer.name}'S TURN`;
 
         let success = gameBoard.placeMarker(index, currentPlayer.marker);
 
@@ -54,14 +58,16 @@ function GameController(){
 
         const playedMarker = currentPlayer.marker;
 
+
         if(checkWinner()){
             console.log(gameBoard.getBoard());
-            console.log(`${currentPlayer.name} wins`);
+            display.textContent = `${currentPlayer.name} WINS`;
             gameOver = true;
             return playedMarker;
         }
-        
+
         switchPlayer();
+        
         return playedMarker;
     }
     
@@ -72,6 +78,7 @@ function GameController(){
         else{
             currentPlayer = player1;
         }
+        display.textContent = `${currentPlayer.name}'S TURN`;
     }
 
     function checkWinner(){
@@ -102,11 +109,12 @@ function GameController(){
         gameBoard.resetBoard();
         gameOver = false;
         currentPlayer = player1;
+        display.textContent = 'PRESS PLAY TO START!'
     }
 
     return {
         playRound,
-        resetGame
+        resetGame,
     }
 }
 
@@ -119,6 +127,8 @@ let gameBoard;
 let gameController;
 
 //UI
+
+const display = document.querySelector('.display');
 
 const playButton = document.querySelector('.playBtn');
 playButton.addEventListener('click', () => {
